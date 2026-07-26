@@ -1,0 +1,86 @@
+.recent-knowledge {
+  margin-top: 36px;
+}
+
+.knowledge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.knowledge-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 18px 22px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.08),
+    rgba(255,255,255,.05)
+  );
+
+  border: 1px solid rgba(255,255,255,.08);
+
+  border-radius: var(--radius);
+
+  transition: var(--transition);
+}
+
+.knowledge-item:hover {
+  transform: translateY(-4px);
+
+  box-shadow: var(--shadow);
+
+  border-color: rgba(59,130,246,.25);
+}
+
+.knowledge-icon {
+  width: 50px;
+  height: 50px;
+
+  border-radius: 14px;
+
+  background: rgba(59,130,246,.15);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: var(--primary);
+
+  font-size: 22px;
+}
+
+.knowledge-content {
+  flex: 1;
+
+  margin-left: 18px;
+}
+
+.knowledge-content h3 {
+  margin: 0;
+
+  font-size: 18px;
+
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.knowledge-content p {
+  margin-top: 6px;
+
+  color: var(--muted);
+
+  font-size: 14px;
+}
+
+.knowledge-time {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  color: var(--muted);
+
+  font-size: 14px;
+}

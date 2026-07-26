@@ -1,0 +1,117 @@
+.today-focus{
+
+    margin-bottom:35px;
+
+    padding:28px 32px;
+
+    border-radius:var(--radius);
+
+    background:linear-gradient(
+        135deg,
+        rgba(59,130,246,.18),
+        rgba(255,255,255,.05)
+    );
+
+    border:1px solid rgba(59,130,246,.25);
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+.focus-badge{
+
+    display:inline-block;
+
+    background:rgba(59,130,246,.15);
+
+    color:#7DB3FF;
+
+    padding:6px 14px;
+
+    border-radius:50px;
+
+    font-size:13px;
+
+    margin-bottom:16px;
+
+}
+
+.focus-left h2{
+
+    font-family:'Plus Jakarta Sans',sans-serif;
+
+    margin-bottom:10px;
+
+}
+
+.focus-left p{
+
+    color:var(--muted);
+
+    max-width:600px;
+
+    line-height:1.7;
+
+}
+
+.focus-meta{
+
+    display:flex;
+
+    gap:20px;
+
+    margin-top:20px;
+
+}
+
+.focus-meta span{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    color:var(--muted);
+
+}
+
+.coach-tag{
+
+    color:#7DB3FF !important;
+
+}
+
+.today-focus button{
+
+    border:none;
+
+    padding:15px 22px;
+
+    border-radius:16px;
+
+    background:var(--primary);
+
+    color:white;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+}
+
+.today-focus button:hover{
+
+    transform:translateY(-3px);
+
+}

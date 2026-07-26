@@ -1,0 +1,168 @@
+.arena-page {
+  max-width: 1400px;
+  margin: auto;
+  padding: 30px;
+}
+
+/* Header */
+
+.arena-header {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 18px;
+  padding: 35px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.arena-header h1 {
+  color: white;
+  margin-bottom: 10px;
+}
+
+.arena-header p {
+  color: #9ca3af;
+}
+
+/* Main Layout */
+
+.arena-main {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 25px;
+  align-items: start;
+}
+
+.arena-left {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.arena-right {
+  position: sticky;
+  top: 20px;
+}
+
+/* Controls */
+
+.arena-card {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 18px;
+  padding: 25px;
+}
+
+.arena-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 20px;
+  align-items: end;
+}
+
+.arena-controls label {
+  display: block;
+  margin-bottom: 8px;
+  color: white;
+}
+
+.arena-controls select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  background: #1f2937;
+  border: 1px solid #374151;
+  color: white;
+}
+
+.arena-controls button {
+  padding: 12px 24px;
+  background: #4f8cff;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.arena-controls button:hover {
+  background: #3b7cff;
+}
+
+.arena-controls button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* Response */
+
+.arena-response {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 18px;
+  padding: 30px;
+
+  color: #d1d5db;
+  line-height: 1.8;
+}
+
+.arena-response h1,
+.arena-response h2,
+.arena-response h3,
+.arena-response h4 {
+  color: white;
+}
+
+.arena-response p {
+  margin: 12px 0;
+}
+
+.arena-response ul,
+.arena-response ol {
+  margin-left: 25px;
+}
+
+.arena-response code {
+  background: #1f2937;
+  color: #60a5fa;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.arena-response pre {
+  background: #111827;
+  padding: 18px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.arena-response pre code {
+  background: transparent;
+  color: #e5e7eb;
+}
+
+/* Responsive */
+
+@media (max-width:900px) {
+
+  .arena-main {
+    grid-template-columns: 1fr;
+  }
+
+  .arena-right {
+    position: static;
+  }
+
+}
+
+@media (max-width:768px) {
+
+  .arena-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .arena-controls button {
+    width: 100%;
+  }
+
+}

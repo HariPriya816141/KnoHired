@@ -1,0 +1,67 @@
+.coach-input {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 30px 0;
+}
+
+.coach-input textarea {
+  width: 100%;
+  min-height: 170px;
+  resize: vertical;
+
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+
+  padding: 16px;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+.coach-input textarea:focus {
+  border-color: #4f8cff;
+}
+
+.coach-controls {
+  margin-top: 20px;
+
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.coach-controls select {
+  flex: 1;
+
+  background: rgba(255,255,255,.05);
+  color: white;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 10px;
+
+  padding: 12px;
+}
+
+.coach-controls button {
+  background: #4f8cff;
+  color: white;
+  border: none;
+  border-radius: 10px;
+
+  padding: 12px 24px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.coach-controls button:hover {
+  background: #3676f5;
+}
+
+.coach-controls button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+

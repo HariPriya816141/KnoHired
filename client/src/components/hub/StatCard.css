@@ -1,0 +1,65 @@
+.stat-card {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.05)
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  backdrop-filter: blur(var(--blur));
+
+  border-radius: var(--radius);
+
+  padding: 24px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 18px;
+
+  transition: var(--transition);
+
+  cursor: pointer;
+}
+
+.stat-card:hover {
+  transform: translateY(-8px);
+
+  box-shadow: 0 18px 40px rgba(0,0,0,.35);
+}
+
+.stat-icon {
+  width: 62px;
+
+  height: 62px;
+
+  border-radius: 18px;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  font-size: 28px;
+
+  color: white;
+}
+
+.stat-content p {
+  color: var(--muted);
+
+  margin-bottom: 6px;
+
+  font-size: 14px;
+}
+
+.stat-content h2 {
+  margin: 0;
+
+  font-size: 28px;
+
+  font-family: "Plus Jakarta Sans", sans-serif;
+}

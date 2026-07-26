@@ -1,0 +1,19 @@
+.vault-page {
+  padding: 40px;
+}
+
+.vault-page h1 {
+  color: white;
+  margin-bottom: 10px;
+}
+
+.vault-page p {
+  color: #9aa4b2;
+  margin-bottom: 30px;
+}
+
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}

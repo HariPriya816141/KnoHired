@@ -1,0 +1,49 @@
+.arena-history {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 18px;
+  padding: 20px;
+  position: sticky;
+  top: 20px;
+}
+
+.arena-history h2 {
+  color: white;
+  margin-bottom: 20px;
+}
+
+.arena-history-card {
+  background: #172033;
+  border: 1px solid #2d3a54;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.arena-history-card:hover {
+  transform: translateY(-3px);
+  border-color: #4f8cff;
+}
+
+.arena-history-card h4 {
+  color: white;
+  margin: 0;
+}
+
+.arena-history-card span {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 10px;
+  background: #214a9a;
+  border-radius: 20px;
+  color: white;
+  font-size: 13px;
+}
+
+.arena-history-card p {
+  margin-top: 10px;
+  color: #9ca3af;
+  font-size: 12px;
+}

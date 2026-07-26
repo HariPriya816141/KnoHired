@@ -1,0 +1,91 @@
+.coach-history{
+
+background:rgba(255,255,255,.05);
+
+border:1px solid rgba(255,255,255,.08);
+
+border-radius:18px;
+
+padding:20px;
+
+position:sticky;
+
+top:20px;
+
+}
+
+.coach-history h2{
+
+color:white;
+
+margin-bottom:20px;
+
+font-size:24px;
+
+}
+
+.history-card{
+
+background:#172033;
+
+border:1px solid #2d3a54;
+
+padding:15px;
+
+border-radius:12px;
+
+margin-bottom:15px;
+
+transition:.25s;
+
+cursor:pointer;
+
+}
+
+.history-card:hover{
+
+transform:translateY(-3px);
+
+border-color:#4f8cff;
+
+}
+
+.history-card h4{
+
+margin:0;
+
+color:white;
+
+word-break: break-word;
+
+font-size: 18px;
+
+}
+
+.history-card span{
+
+display:inline-block;
+
+margin-top:8px;
+
+padding:4px 10px;
+
+background:#214a9a;
+
+border-radius:30px;
+
+font-size:13px;
+
+color:white;
+
+}
+
+.history-card p{
+
+margin-top:10px;
+
+font-size:12px;
+
+color:#9ca3af;
+
+}

@@ -1,0 +1,64 @@
+.quick-actions{
+    margin-top:36px;
+}
+
+.section-heading{
+    margin-bottom:18px;
+}
+
+.section-heading h2{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:32px;
+    font-weight:700;
+    margin-bottom:4px;
+}
+
+.section-heading p{
+    color:var(--muted);
+    font-size:15px;
+}
+
+.action-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+}
+
+.action-card{
+    background:linear-gradient(
+        180deg,
+        rgba(255,255,255,.08),
+        rgba(255,255,255,.05)
+    );
+
+    border:1px solid rgba(255,255,255,.08);
+
+    border-radius:var(--radius);
+
+    padding:22px;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+    text-align:center;
+}
+
+.action-card:hover{
+    transform:translateY(-5px);
+    box-shadow:var(--shadow);
+    border-color:rgba(59,130,246,.35);
+}
+
+.action-icon{
+    font-size:28px;
+    color:var(--primary);
+    margin-bottom:12px;
+}
+
+.action-card h3{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:20px;
+    font-weight:600;
+    margin:0;
+}

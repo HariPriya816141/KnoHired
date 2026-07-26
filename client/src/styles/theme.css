@@ -1,0 +1,36 @@
+:root{
+
+  /* COLORS */
+
+  --bg:#081120;
+  --bg-secondary:#0E1B33;
+
+  --glass:rgba(255,255,255,.08);
+  --glass-border:rgba(255,255,255,.12);
+
+  --primary:#3B82F6;
+  --primary-hover:#2563EB;
+
+  --success:#22C55E;
+  --danger:#FF3B5C;
+  --warning:#FF8A00;
+
+  --text:#FFFFFF;
+  --muted:#AEB8C7;
+
+  /* LAYOUT */
+
+  --sidebar-width:280px;
+  --topbar-height:90px;
+
+  /* EFFECTS */
+
+  --radius:22px;
+  --blur:18px;
+  --shadow:0 10px 35px rgba(0,0,0,.35);
+
+  /* TRANSITIONS */
+
+  --transition:all .3s ease;
+
+}

@@ -1,0 +1,51 @@
+.hub{
+
+    width:100%;
+
+}
+
+.stats-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(4,1fr);
+
+    gap:22px;
+
+}
+
+.continue-section{
+
+    margin-top:50px;
+
+}
+
+.section-header{
+
+    margin-bottom:24px;
+
+}
+
+.section-header h2{
+
+    font-family:'Plus Jakarta Sans',sans-serif;
+
+    margin-bottom:6px;
+
+}
+
+.section-header p{
+
+    color:var(--muted);
+
+}
+
+.continue-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:22px;
+
+}
