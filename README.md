@@ -103,7 +103,7 @@ Secure JWT-based authentication with protected routes.
 
 ## 🏠 Dashboard
 
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/hub.png)
 
 The dashboard provides a centralized overview of learning progress, quick actions, statistics, and recently captured knowledge.
 
@@ -111,7 +111,7 @@ The dashboard provides a centralized overview of learning progress, quick action
 
 ## ➕ Capture Knowledge
 
-![Capture Knowledge](screenshots/capture-knowledge.png)
+![Capture Knowledge](screenshots/capture_knowledge.png)
 
 Capture technical concepts with categories, difficulty levels, notes, and custom tags.
 
@@ -119,7 +119,7 @@ Capture technical concepts with categories, difficulty levels, notes, and custom
 
 ## 📚 Knowledge Vault
 
-![Knowledge Vault](screenshots/knowledge-vault.png)
+![Knowledge Vault](screenshots/vault.png)
 
 Manage all saved knowledge cards with edit and delete functionality.
 
@@ -127,7 +127,7 @@ Manage all saved knowledge cards with edit and delete functionality.
 
 ## 🤖 AI Coach
 
-![AI Coach](screenshots/ai-coach.png)
+![AI Coach](screenshots/ai_coach.png)
 
 Generate AI-powered explanations and learning material using Google Gemini.
 
@@ -135,7 +135,7 @@ Generate AI-powered explanations and learning material using Google Gemini.
 
 ## 📝 AI Generated Response
 
-![AI Explanation](screenshots/ai-explanation.png)
+![AI Explanation](screenshots/ai_coach_topic_generation.png)
 
 Receive structured explanations that simplify technical concepts and support interview preparation.
 
@@ -143,7 +143,7 @@ Receive structured explanations that simplify technical concepts and support int
 
 ## 🎯 Interview Arena
 
-![Interview Arena](screenshots/interview-arena.png)
+![Interview Arena](screenshots/arena.png)
 
 Practice AI-generated interview questions across different topics and difficulty levels.
 
@@ -151,7 +151,7 @@ Practice AI-generated interview questions across different topics and difficulty
 
 ## 📊 Learning Journey
 
-![Learning Journey](screenshots/learning-journey.png)
+![Learning Journey](screenshots/journey.png)
 
 Monitor learning statistics and recent activity from one dashboard.
 
