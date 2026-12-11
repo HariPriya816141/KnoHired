@@ -1,0 +1,25 @@
+.auth-success {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(59, 130, 246, .35);
+  border-radius: 9px;
+  background: rgba(59, 130, 246, .12);
+  color: #bfdbfe;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-notice {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid rgba(96, 165, 250, .35);
+  border-radius: 9px;
+  background: rgba(30, 64, 112, .32);
+  color: #dbeafe;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-flow-hint {
+  margin: 18px 0 0;
+}

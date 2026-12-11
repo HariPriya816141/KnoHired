@@ -58,4 +58,4 @@
     width: 100%;
     justify-content: center;
   }
-}
+}.topbar-actions{display:flex;align-items:center;gap:10px}.topbar .topbar-logout{background:transparent;border:1px solid #dce3eb;color:#526174}.topbar .topbar-logout:hover{background:#f2f5f7}.topbar-logout span{font-size:13px}@media(max-width:650px){.topbar-actions{gap:6px}.topbar .topbar-logout span{display:none}}

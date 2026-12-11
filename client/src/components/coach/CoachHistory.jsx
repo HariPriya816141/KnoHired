@@ -5,17 +5,12 @@ import "./CoachHistory.css";
 function CoachHistory({onSelect}) {
   const [history, setHistory] = useState([]);
 
-  const fetchHistory = async () => {
-    try {
-      const res = await api.get("/history");
-      setHistory(res.data.history);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   useEffect(() => {
-    fetchHistory();
+    let active = true;
+    api.get("/history")
+      .then((res) => { if (active) setHistory(res.data.history); })
+      .catch((error) => console.error(error));
+    return () => { active = false; };
   }, []);
 
   return (

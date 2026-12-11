@@ -6,7 +6,7 @@ const coachAI = async (req, res) => {
   try {
     const { topic, action } = req.body;
 
-    if (!topic || !action) {
+    if (typeof topic !== "string" || !topic.trim() || topic.length > 160 || typeof action !== "string" || !["Explain", "Summarize", "Interview Questions"].includes(action)) {
       return res.status(400).json({
         success: false,
         message: "Topic and action are required.",
@@ -18,7 +18,7 @@ const coachAI = async (req, res) => {
 You are an expert software engineering interview coach.
 
 Topic:
-${topic}
+${topic.trim()}
 
 Task:
 ${action}
@@ -43,6 +43,7 @@ Use Markdown formatting.
 
     // Save to MongoDB
     await CoachHistory.create({
+      user: req.user._id,
       topic,
       action,
       response,
@@ -54,13 +55,11 @@ Use Markdown formatting.
       response,
     });
   } catch (error) {
-    console.error("========== AI ERROR ==========");
-    console.error(error);
+    console.error("AI request failed:", error?.name || "unknown error");
 
     res.status(500).json({
       success: false,
       message: "AI request failed.",
-      stack: error.stack,
     });
   }
 };
@@ -68,7 +67,7 @@ Use Markdown formatting.
 // Get AI History
 const getHistory = async (req, res) => {
   try {
-    const history = await CoachHistory.find().sort({
+    const history = await CoachHistory.find({ user: req.user._id }).sort({
       createdAt: -1,
     });
 
@@ -77,7 +76,7 @@ const getHistory = async (req, res) => {
       history,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Coach history lookup failed:", error?.name || "unknown error");
 
     res.status(500).json({
       success: false,
@@ -91,10 +90,10 @@ const getCoachStats = async (req, res) => {
     try{
 
         const totalSessions =
-        await CoachHistory.countDocuments();
+        await CoachHistory.countDocuments({ user: req.user._id });
 
         const recentSessions =
-        await CoachHistory.find()
+        await CoachHistory.find({ user: req.user._id })
         .sort({createdAt:-1})
         .limit(5);
 

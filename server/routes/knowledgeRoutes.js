@@ -5,6 +5,7 @@ const {
   getKnowledge,
   deleteKnowledge,
   updateKnowledge,
+  updateKnowledgeFavorite,
   getKnowledgeStats,
 } = require("../controllers/knowledgeController");
 
@@ -13,6 +14,8 @@ const router = express.Router();
 router.get("/", getKnowledge);
 
 router.post("/", createKnowledge);
+
+router.patch("/:id/favorite", updateKnowledgeFavorite);
 
 router.put("/:id", updateKnowledge);
 

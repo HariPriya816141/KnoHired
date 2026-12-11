@@ -19,24 +19,21 @@ const Journey = () => {
   });
 
   useEffect(() => {
-    fetchStats();
+    let active = true;
+    Promise.all([
+      api.get("/knowledge/stats"),
+      api.get("/coach/stats"),
+      api.get("/arena/stats"),
+    ])
+      .then(([knowledgeRes, coachRes, arenaRes]) => {
+        if (!active) return;
+        setKnowledge(knowledgeRes.data);
+        setCoach(coachRes.data);
+        setArena(arenaRes.data);
+      })
+      .catch((error) => console.error(error));
+    return () => { active = false; };
   }, []);
-
-  const fetchStats = async () => {
-    try {
-      const [knowledgeRes, coachRes, arenaRes] = await Promise.all([
-        api.get("/knowledge/stats"),
-        api.get("/coach/stats"),
-        api.get("/arena/stats"),
-      ]);
-
-      setKnowledge(knowledgeRes.data);
-      setCoach(coachRes.data);
-      setArena(arenaRes.data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   return (
     <div className="journey-page">

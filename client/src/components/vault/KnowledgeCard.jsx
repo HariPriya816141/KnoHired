@@ -1,6 +1,6 @@
 import "./KnowledgeCard.css";
 
-const KnowledgeCard = ({ knowledge, onDelete, onEdit}) => {
+const KnowledgeCard = ({ knowledge, onDelete, onEdit, onFavorite, favoritePending, deletePending }) => {
   return (
     <div className="knowledge-card">
       <div className="knowledge-header">
@@ -17,7 +17,7 @@ const KnowledgeCard = ({ knowledge, onDelete, onEdit}) => {
       <p className="notes">{knowledge.notes}</p>
 
       <div className="tags">
-        {knowledge.tags.map((tag, index) => (
+        {(knowledge.tags || []).map((tag, index) => (
           <span key={index}>#{tag}</span>
         ))}
       </div>
@@ -29,7 +29,18 @@ const KnowledgeCard = ({ knowledge, onDelete, onEdit}) => {
 
         <div className="card-actions">
           <button
+            className={`favorite-btn${knowledge.isFavorite ? " is-favorite" : ""}`}
+            type="button"
+            onClick={() => onFavorite(knowledge)}
+            disabled={favoritePending}
+            aria-pressed={Boolean(knowledge.isFavorite)}
+            aria-label={`${knowledge.isFavorite ? "Remove" : "Add"} ${knowledge.title} ${knowledge.isFavorite ? "from" : "to"} favorites`}
+          >
+            {favoritePending ? "Saving..." : `${knowledge.isFavorite ? "★" : "☆"} Favorite`}
+          </button>
+          <button
             className="edit-btn"
+            type="button"
             onClick={() => onEdit(knowledge)}
           >
             ✏ Edit
@@ -37,9 +48,11 @@ const KnowledgeCard = ({ knowledge, onDelete, onEdit}) => {
 
           <button
             className="delete-btn"
+            type="button"
             onClick={() => onDelete(knowledge._id)}
+            disabled={deletePending}
           >
-            🗑 Delete
+            {deletePending ? "Deleting..." : "🗑 Delete"}
           </button>
         </div>
       </div>
