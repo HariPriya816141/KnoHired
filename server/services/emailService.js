@@ -4,6 +4,23 @@ const capturedMessages = [];
 let cachedTransport;
 let testTransportOverride;
 
+const CONNECTION_ERROR_CODES = new Set([
+  "ECONNECTION", "ESOCKET", "ECONNREFUSED", "ECONNRESET", "EHOSTUNREACH",
+  "ENOTFOUND", "EDNS", "EAI_AGAIN", "EPIPE",
+]);
+const TIMEOUT_ERROR_CODES = new Set(["ETIMEDOUT", "ESOCKETTIMEDOUT"]);
+const TLS_ERROR_CODES = new Set([
+  "ETLS", "ERR_TLS_CERT_ALTNAME_INVALID", "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "CERT_HAS_EXPIRED", "CERT_NOT_YET_VALID", "CERT_REVOKED", "CERT_SIGNATURE_FAILURE",
+  "CERT_UNTRUSTED", "SELF_SIGNED_CERT_IN_CHAIN", "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "ERR_SSL_WRONG_VERSION_NUMBER", "ERR_SSL_PROTOCOL_ERROR",
+]);
+const SAFE_LOG_CODES = new Set([
+  "EAUTH", "ETLS", ...CONNECTION_ERROR_CODES, ...TIMEOUT_ERROR_CODES,
+  "EENVELOPE", "EMESSAGE", ...TLS_ERROR_CODES,
+]);
+
 function getMode(env = process.env) {
   return env.EMAIL_MODE || (env.NODE_ENV === "production" ? "smtp" : env.NODE_ENV === "test" ? "test" : "console");
 }
@@ -56,6 +73,47 @@ function validateEmailConfiguration(env = process.env) {
     throw new Error("APP_URL must be a valid HTTPS application URL without embedded credentials.");
   }
   return true;
+}
+
+function getSafeEmailErrorDetails(error) {
+  // Nodemailer replaces an underlying TLS error's `code` with ETLS/ESOCKET and
+  // preserves the original Node/OpenSSL code as `originalCode` when available.
+  const candidateCodes = [error?.code, error?.originalCode, error?.cause?.code, error?.originalError?.code]
+    .filter(code => typeof code === "string");
+  const knownTlsCode = candidateCodes.find(code => TLS_ERROR_CODES.has(code) && code !== "ETLS");
+  const knownCode = knownTlsCode
+    || candidateCodes.find(code => TLS_ERROR_CODES.has(code))
+    || candidateCodes.find(code => SAFE_LOG_CODES.has(code));
+  const hasTlsCode = candidateCodes.some(code => TLS_ERROR_CODES.has(code));
+  const responseCode = Number.isInteger(error?.responseCode) && error.responseCode >= 400 && error.responseCode <= 599
+    ? error.responseCode
+    : undefined;
+
+  let category = "unknown";
+  if (candidateCodes.includes("EAUTH") || [530, 534, 535, 538].includes(responseCode)) {
+    category = "smtp_authentication";
+  } else if (hasTlsCode) {
+    category = "tls";
+  } else if (candidateCodes.some(code => TIMEOUT_ERROR_CODES.has(code))) {
+    category = "timeout";
+  } else if (candidateCodes.some(code => CONNECTION_ERROR_CODES.has(code))) {
+    category = "connection";
+  } else if (responseCode !== undefined) {
+    category = "provider_rejection";
+  } else if (candidateCodes.some(code => code === "EENVELOPE" || code === "EMESSAGE")) {
+    category = "message_rejection";
+  }
+
+  return {
+    category,
+    ...(knownCode ? { code: knownCode } : {}),
+    ...(responseCode !== undefined ? { smtpResponseCode: responseCode } : {}),
+  };
+}
+
+function logEmailFailure(action, error) {
+  const details = getSafeEmailErrorDetails(error);
+  console.error(`${action} email could not be sent.`, details);
 }
 
 function createTransport() {
@@ -189,6 +247,8 @@ module.exports = {
   getCapturedMessages,
   clearCapturedMessages,
   validateEmailConfiguration,
+  getSafeEmailErrorDetails,
+  logEmailFailure,
   setTestTransportOverride,
   clearTestTransportOverride,
 };

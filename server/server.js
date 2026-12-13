@@ -7,6 +7,7 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const connectDB = require("./config/db");
+const { configureProxyTrust } = require("./config/proxyTrust");
 const { validateEmailConfiguration } = require("./services/emailService");
 const authRoutes = require("./routes/authRoutes");
 const knowledgeRoutes = require("./routes/knowledgeRoutes");
@@ -15,6 +16,7 @@ const arenaRoutes = require("./routes/arenaRoutes");
 const requireAuth = require("./middleware/requireAuth");
 
 const app = express();
+configureProxyTrust(app);
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",").map((origin) => origin.trim()).filter(Boolean);
 

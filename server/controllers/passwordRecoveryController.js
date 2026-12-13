@@ -2,15 +2,11 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/userModel");
 const { validatePassword } = require("../utils/passwordPolicy");
 const { createSecureToken, hashToken } = require("../utils/secureToken");
-const { sendPasswordResetEmail } = require("../services/emailService");
+const { sendPasswordResetEmail, logEmailFailure } = require("../services/emailService");
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const RESET_REQUEST_COOLDOWN_MS = 60 * 1000;
 const GENERIC_FORGOT_MESSAGE = "If an account matches that email, we'll attempt to send a password reset link.";
-
-function logEmailFailure(error) {
-  console.error("Password reset email could not be sent.", error?.name || "unknown error");
-}
 
 const forgotPassword = async (req, res) => {
   const genericResponse = () => res.status(202).json({ success: true, message: GENERIC_FORGOT_MESSAGE });
@@ -43,7 +39,7 @@ const forgotPassword = async (req, res) => {
     try {
       await sendPasswordResetEmail({ to: user.email, name: user.name, token });
     } catch (error) {
-      logEmailFailure(error);
+      logEmailFailure("Password reset", error);
     }
     return genericResponse();
   } catch (error) {

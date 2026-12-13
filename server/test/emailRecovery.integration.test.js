@@ -123,7 +123,7 @@ async function captureEmailFailure(operation) {
       throw Object.assign(new Error("raw SMTP detail; SMTP_PASS=fake-test-value; token=sensitive-token-sentinel"), { code: "EAUTH" });
     },
   });
-  console.error = (...args) => logged.push(args.map(value => typeof value === "string" ? value : value?.name || "[non-string]").join(" "));
+  console.error = (...args) => logged.push(args.map(value => typeof value === "string" ? value : JSON.stringify(value)).join(" "));
   try {
     const result = await operation();
     return { result, logged: logged.join("\n") };
@@ -422,6 +422,8 @@ describe("email verification and password recovery with MongoMemoryServer", { co
     assert.equal(result.body.emailRequestAccepted, false);
     assert.match(result.body.message, /email could not be sent/i);
     assert.doesNotMatch(JSON.stringify(result.body), /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
+    assert.match(logged, /smtp_authentication/);
+    assert.match(logged, /EAUTH/);
     assert.doesNotMatch(logged, /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
 
     const stored = await User.findOne({ email }).select("+emailVerificationTokenHash +emailVerificationExpiresAt");
@@ -462,6 +464,8 @@ describe("email verification and password recovery with MongoMemoryServer", { co
     assert.equal(unknown.statusCode, 202);
     assert.deepEqual(known.body, unknown.body);
     assert.doesNotMatch(JSON.stringify(known.body), /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
+    assert.match(logged, /smtp_authentication/);
+    assert.match(logged, /EAUTH/);
     assert.doesNotMatch(logged, /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
     const stored = await User.findOne({ email }).select("+passwordResetTokenHash +passwordResetExpiresAt");
     assert.ok(stored.passwordResetTokenHash);

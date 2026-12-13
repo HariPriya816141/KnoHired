@@ -3,7 +3,7 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/userModel");
 const { validatePassword } = require("../utils/passwordPolicy");
 const { createSecureToken, hashToken } = require("../utils/secureToken");
-const { sendVerificationEmail } = require("../services/emailService");
+const { sendVerificationEmail, logEmailFailure } = require("../services/emailService");
 const { COOKIE_NAME, setAuthCookie, clearAuthCookie } = require("../utils/authCookie");
 
 const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -19,11 +19,6 @@ const publicUser = user => ({
 
 function genericVerificationResponse(res) {
   return res.json({ success: true, message: "If the account needs verification, we'll attempt to send a link." });
-}
-
-function logEmailFailure(action, error) {
-  // Error messages can contain addresses, URLs, or provider details. Never log token material.
-  console.error(`${action} email could not be sent.`, error?.name || "unknown error");
 }
 
 async function deliverVerificationEmail(user, token) {
