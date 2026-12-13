@@ -29,6 +29,8 @@ const arenaRoutes = require("../routes/arenaRoutes");
 const { COOKIE_NAME } = require("../utils/authCookie");
 const { hashToken } = require("../utils/secureToken");
 const emailService = require("../services/emailService");
+const { signup, resendVerification } = require("../controllers/authController");
+const { forgotPassword } = require("../controllers/passwordRecoveryController");
 const { countLegacyAccounts } = require("../scripts/dryRunLegacyVerificationMigration");
 
 const dbName = `knohired_email_recovery_${Date.now()}`;
@@ -102,6 +104,33 @@ async function assertGenericError(response, expectedStatus = 400) {
   assert.equal(typeof body.message, "string");
   assert.doesNotMatch(JSON.stringify(body), /CastError|MongoServerError|stack|tokenHash|passwordResetTokenHash/i);
   return body;
+}
+
+function controllerResponse() {
+  return {
+    statusCode: 200,
+    body: undefined,
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; },
+  };
+}
+
+async function captureEmailFailure(operation) {
+  const logged = [];
+  const previousError = console.error;
+  emailService.setTestTransportOverride({
+    sendMail: async () => {
+      throw Object.assign(new Error("raw SMTP detail; SMTP_PASS=fake-test-value; token=sensitive-token-sentinel"), { code: "EAUTH" });
+    },
+  });
+  console.error = (...args) => logged.push(args.map(value => typeof value === "string" ? value : value?.name || "[non-string]").join(" "));
+  try {
+    const result = await operation();
+    return { result, logged: logged.join("\n") };
+  } finally {
+    console.error = previousError;
+    emailService.clearTestTransportOverride();
+  }
 }
 
 describe("email verification and password recovery with MongoMemoryServer", { concurrency: false }, () => {
@@ -376,8 +405,67 @@ describe("email verification and password recovery with MongoMemoryServer", { co
     assert.equal(response.status, 429);
     assert.deepEqual(await response.json(), {
       success: false,
-      message: "If an account matches that email, a password reset link will be sent.",
+      message: "If an account matches that email, we'll attempt to send a password reset link.",
     });
+    assert.equal(emailService.getCapturedMessages().length, 0);
+  });
+
+  it("keeps failed registration email responses safe and allows recovery by resending", async () => {
+    const email = `delivery-failure-${Date.now()}@example.invalid`;
+    const { result, logged } = await captureEmailFailure(async () => {
+      const response = controllerResponse();
+      await signup({ body: { name: "Delivery Failure User", email: ` ${email.toUpperCase()} `, password: "StrongPass123" } }, response);
+      return response;
+    });
+
+    assert.equal(result.statusCode, 201);
+    assert.equal(result.body.emailRequestAccepted, false);
+    assert.match(result.body.message, /email could not be sent/i);
+    assert.doesNotMatch(JSON.stringify(result.body), /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
+    assert.doesNotMatch(logged, /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
+
+    const stored = await User.findOne({ email }).select("+emailVerificationTokenHash +emailVerificationExpiresAt");
+    assert.ok(stored);
+    assert.equal(stored.email, email.toLowerCase());
+    assert.ok(stored.emailVerificationTokenHash);
+    assert.ok(stored.emailVerificationExpiresAt > new Date());
+    assert.equal(emailService.getCapturedMessages().length, 0);
+
+    await User.updateOne({ _id: stored._id }, { $set: { emailVerificationLastSentAt: new Date(Date.now() - 120_000) } });
+    const resend = controllerResponse();
+    await resendVerification({ body: { email } }, resend);
+    assert.equal(resend.statusCode, 200);
+    assert.equal(resend.body.success, true);
+    assert.equal(emailService.getCapturedMessages().length, 1);
+    const token = extractToken(emailService.getCapturedMessages()[0]);
+    assert.equal(emailService.getCapturedMessages()[0].to, email.toLowerCase());
+
+    const verification = await request("/api/auth/verify-email", "POST", { token });
+    assert.equal(verification.status, 200);
+    const verifiedUser = await User.findOne({ email });
+    const restoredSession = await request("/api/auth/me", "GET", undefined, sessionCookie(verifiedUser));
+    assert.equal(restoredSession.status, 200);
+  });
+
+  it("keeps password recovery delivery failures generic and suppresses raw SMTP details", async () => {
+    const email = `recovery-delivery-failure-${Date.now()}@example.invalid`;
+    await createUser({ email });
+    const { result: known, logged } = await captureEmailFailure(async () => {
+      const response = controllerResponse();
+      await forgotPassword({ body: { email } }, response);
+      return response;
+    });
+    const unknown = controllerResponse();
+    await forgotPassword({ body: { email: `unknown-${email}` } }, unknown);
+
+    assert.equal(known.statusCode, 202);
+    assert.equal(unknown.statusCode, 202);
+    assert.deepEqual(known.body, unknown.body);
+    assert.doesNotMatch(JSON.stringify(known.body), /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
+    assert.doesNotMatch(logged, /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
+    const stored = await User.findOne({ email }).select("+passwordResetTokenHash +passwordResetExpiresAt");
+    assert.ok(stored.passwordResetTokenHash);
+    assert.ok(stored.passwordResetExpiresAt > new Date());
     assert.equal(emailService.getCapturedMessages().length, 0);
   });
 });

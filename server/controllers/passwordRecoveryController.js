@@ -6,7 +6,7 @@ const { sendPasswordResetEmail } = require("../services/emailService");
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const RESET_REQUEST_COOLDOWN_MS = 60 * 1000;
-const GENERIC_FORGOT_MESSAGE = "If an account matches that email, a password reset link will be sent.";
+const GENERIC_FORGOT_MESSAGE = "If an account matches that email, we'll attempt to send a password reset link.";
 
 function logEmailFailure(error) {
   console.error("Password reset email could not be sent.", error?.name || "unknown error");

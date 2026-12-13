@@ -2,9 +2,60 @@ const nodemailer = require("nodemailer");
 
 const capturedMessages = [];
 let cachedTransport;
+let testTransportOverride;
 
-function getMode() {
-  return process.env.EMAIL_MODE || (process.env.NODE_ENV === "production" ? "smtp" : process.env.NODE_ENV === "test" ? "test" : "console");
+function getMode(env = process.env) {
+  return env.EMAIL_MODE || (env.NODE_ENV === "production" ? "smtp" : env.NODE_ENV === "test" ? "test" : "console");
+}
+
+function validateEmailConfiguration(env = process.env) {
+  if (env.NODE_ENV !== "production") return true;
+
+  if (env.EMAIL_MODE !== "smtp") {
+    throw new Error("Production email configuration requires EMAIL_MODE=smtp.");
+  }
+
+  const required = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "EMAIL_FROM"];
+  const missing = required.filter(name => typeof env[name] !== "string" || !env[name].trim());
+  if (missing.length) {
+    throw new Error(`Production SMTP configuration is incomplete. Set: ${missing.join(", ")}.`);
+  }
+
+  if (!/^\d+$/.test(env.SMTP_PORT)) {
+    throw new Error("SMTP_PORT must be an integer between 1 and 65535.");
+  }
+  const port = Number(env.SMTP_PORT);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("SMTP_PORT must be an integer between 1 and 65535.");
+  }
+  if (/[\s/\\]/.test(env.SMTP_HOST)) {
+    throw new Error("SMTP_HOST must be a hostname or IP address without a protocol or path.");
+  }
+  if (env.SMTP_SECURE !== undefined && !["true", "false"].includes(env.SMTP_SECURE.toLowerCase())) {
+    throw new Error("SMTP_SECURE must be true or false when provided.");
+  }
+  const secure = env.SMTP_SECURE?.toLowerCase() === "true";
+  if ((port === 465 && env.SMTP_SECURE?.toLowerCase() === "false") || (secure && port !== 465)) {
+    throw new Error("SMTP_SECURE must match the selected SMTP_PORT (465 uses implicit TLS; other ports use STARTTLS).");
+  }
+
+  const sender = env.EMAIL_FROM.trim();
+  const bracketedAddress = sender.match(/<([^<>]+)>\s*$/);
+  const senderAddress = (bracketedAddress ? bracketedAddress[1] : sender).trim();
+  if (/[\r\n]/.test(sender) || !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(senderAddress)) {
+    throw new Error("EMAIL_FROM must contain a valid sender email address.");
+  }
+
+  if (typeof env.APP_URL !== "string" || !env.APP_URL.trim()) {
+    throw new Error("APP_URL is required in production to create verification and recovery links.");
+  }
+  try {
+    const appUrl = new URL(env.APP_URL);
+    if (appUrl.protocol !== "https:" || appUrl.username || appUrl.password) throw new Error();
+  } catch {
+    throw new Error("APP_URL must be a valid HTTPS application URL without embedded credentials.");
+  }
+  return true;
 }
 
 function createTransport() {
@@ -31,6 +82,8 @@ function createTransport() {
 
   if (mode !== "smtp") throw new Error("EMAIL_MODE must be console, test, or smtp.");
 
+  validateEmailConfiguration();
+
   const host = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || 587);
   const from = process.env.EMAIL_FROM;
@@ -45,13 +98,30 @@ function createTransport() {
     host,
     port,
     secure: String(process.env.SMTP_SECURE || "").toLowerCase() === "true" || port === 465,
+    requireTLS: port !== 465,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
     ...(process.env.SMTP_USER ? { auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } } : {}),
   });
 }
 
 function getTransport() {
+  if (testTransportOverride) return testTransportOverride;
   if (!cachedTransport) cachedTransport = createTransport();
   return cachedTransport;
+}
+
+function setTestTransportOverride(transport) {
+  if (process.env.NODE_ENV !== "test") throw new Error("Test transport overrides are only available in test mode.");
+  if (!transport || typeof transport.sendMail !== "function") throw new Error("A valid test transport is required.");
+  testTransportOverride = transport;
+}
+
+function clearTestTransportOverride() {
+  if (process.env.NODE_ENV !== "test") throw new Error("Test transport overrides are only available in test mode.");
+  testTransportOverride = undefined;
+  cachedTransport = undefined;
 }
 
 function createActionUrl(route, token) {
@@ -113,4 +183,12 @@ function clearCapturedMessages() {
   capturedMessages.length = 0;
 }
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail, getCapturedMessages, clearCapturedMessages };
+module.exports = {
+  sendVerificationEmail,
+  sendPasswordResetEmail,
+  getCapturedMessages,
+  clearCapturedMessages,
+  validateEmailConfiguration,
+  setTestTransportOverride,
+  clearTestTransportOverride,
+};

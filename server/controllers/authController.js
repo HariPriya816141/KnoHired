@@ -18,7 +18,7 @@ const publicUser = user => ({
 });
 
 function genericVerificationResponse(res) {
-  return res.json({ success: true, message: "If the account needs verification, a link will be sent." });
+  return res.json({ success: true, message: "If the account needs verification, we'll attempt to send a link." });
 }
 
 function logEmailFailure(action, error) {

@@ -7,6 +7,7 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const connectDB = require("./config/db");
+const { validateEmailConfiguration } = require("./services/emailService");
 const authRoutes = require("./routes/authRoutes");
 const knowledgeRoutes = require("./routes/knowledgeRoutes");
 const aiRoutes = require("./routes/aiRoutes");
@@ -21,6 +22,7 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   throw new Error("JWT_SECRET must be configured with at least 32 characters.");
 }
 if (!process.env.MONGO_URI) throw new Error("MONGO_URI is required.");
+validateEmailConfiguration();
 
 app.disable("x-powered-by");
 app.use(helmet());
