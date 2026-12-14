@@ -38,7 +38,7 @@ export default function ForgotPassword() {
         {error && <p className="auth-error" role="alert">{error}</p>}
         <button disabled={busy}>{busy ? "Sending…" : "Send reset link"}</button>
       </form>
-      <p className="auth-hint auth-flow-hint">In development, reset links are shown by the backend’s local email preview.</p>
+      <p className="auth-hint auth-flow-hint">Local email delivery is disabled unless the email API is configured.</p>
     </AuthFlowPage>
   );
 }

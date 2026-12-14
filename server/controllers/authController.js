@@ -63,7 +63,7 @@ const signup = async (req, res) => {
       verificationPending: true,
       emailRequestAccepted,
       message: emailRequestAccepted
-        ? "Your account is created. If email delivery is configured, check for a verification link; development links appear in the backend preview."
+        ? "Your account is created. If email delivery is configured, check for a verification link."
         : "Your account is created, but the email could not be sent. Try resending when email service is available.",
       user: publicUser(user),
     });

@@ -118,18 +118,26 @@ function controllerResponse() {
 async function captureEmailFailure(operation) {
   const logged = [];
   const previousError = console.error;
-  emailService.setTestTransportOverride({
-    sendMail: async () => {
-      throw Object.assign(new Error("raw SMTP detail; SMTP_PASS=fake-test-value; token=sensitive-token-sentinel"), { code: "EAUTH" });
-    },
-  });
+  const previousConfig = Object.fromEntries(["EMAIL_MODE", "BREVO_API_KEY", "EMAIL_FROM"].map(key => [key, process.env[key]]));
+  process.env.EMAIL_MODE = "api";
+  process.env.BREVO_API_KEY = "synthetic-integration-api-key";
+  process.env.EMAIL_FROM = "KnoHired <sender@example.invalid>";
+  emailService.setTestFetchOverride(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ messageId: "<201798300811.5787683@relay.domain.com>" }),
+  }));
   console.error = (...args) => logged.push(args.map(value => typeof value === "string" ? value : JSON.stringify(value)).join(" "));
   try {
     const result = await operation();
     return { result, logged: logged.join("\n") };
   } finally {
     console.error = previousError;
-    emailService.clearTestTransportOverride();
+    emailService.clearTestFetchOverride();
+    for (const [key, value] of Object.entries(previousConfig)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   }
 }
 
@@ -421,10 +429,10 @@ describe("email verification and password recovery with MongoMemoryServer", { co
     assert.equal(result.statusCode, 201);
     assert.equal(result.body.emailRequestAccepted, false);
     assert.match(result.body.message, /email could not be sent/i);
-    assert.doesNotMatch(JSON.stringify(result.body), /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
-    assert.match(logged, /smtp_authentication/);
-    assert.match(logged, /EAUTH/);
-    assert.doesNotMatch(logged, /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
+    assert.doesNotMatch(JSON.stringify(result.body), /sensitive-token-sentinel|BREVO_API_KEY|raw provider detail|#token=/i);
+    assert.match(logged, /provider_rejection/);
+    assert.match(logged, /200/);
+    assert.doesNotMatch(logged, /sensitive-token-sentinel|synthetic-integration-api-key|#token=/i);
 
     const stored = await User.findOne({ email }).select("+emailVerificationTokenHash +emailVerificationExpiresAt");
     assert.ok(stored);
@@ -449,7 +457,7 @@ describe("email verification and password recovery with MongoMemoryServer", { co
     assert.equal(restoredSession.status, 200);
   });
 
-  it("keeps password recovery delivery failures generic and suppresses raw SMTP details", async () => {
+  it("keeps password recovery delivery failures generic and suppresses raw provider details", async () => {
     const email = `recovery-delivery-failure-${Date.now()}@example.invalid`;
     await createUser({ email });
     const { result: known, logged } = await captureEmailFailure(async () => {
@@ -463,10 +471,10 @@ describe("email verification and password recovery with MongoMemoryServer", { co
     assert.equal(known.statusCode, 202);
     assert.equal(unknown.statusCode, 202);
     assert.deepEqual(known.body, unknown.body);
-    assert.doesNotMatch(JSON.stringify(known.body), /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
-    assert.match(logged, /smtp_authentication/);
-    assert.match(logged, /EAUTH/);
-    assert.doesNotMatch(logged, /sensitive-token-sentinel|SMTP_PASS|raw SMTP detail|#token=/i);
+    assert.doesNotMatch(JSON.stringify(known.body), /sensitive-token-sentinel|BREVO_API_KEY|raw provider detail|#token=/i);
+    assert.match(logged, /provider_rejection/);
+    assert.match(logged, /200/);
+    assert.doesNotMatch(logged, /sensitive-token-sentinel|synthetic-integration-api-key|#token=/i);
     const stored = await User.findOne({ email }).select("+passwordResetTokenHash +passwordResetExpiresAt");
     assert.ok(stored.passwordResetTokenHash);
     assert.ok(stored.passwordResetExpiresAt > new Date());

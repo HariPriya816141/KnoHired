@@ -40,7 +40,7 @@ export default function EmailVerificationPending() {
         {error && <p className="auth-error" role="alert">{error}</p>}
         <button disabled={busy}>{busy ? "Sending…" : "Resend verification link"}</button>
       </form>
-      <p className="auth-hint auth-flow-hint">If email is configured, check your inbox and spam folder. In development, the local link appears in the backend console.</p>
+      <p className="auth-hint auth-flow-hint">If email is configured, check your inbox and spam folder. Local email delivery is disabled unless the email API is configured.</p>
     </AuthFlowPage>
   );
 }
